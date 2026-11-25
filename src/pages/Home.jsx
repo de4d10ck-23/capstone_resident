@@ -8,7 +8,9 @@ import {
   ShieldCheck, 
   Users, 
   MapPin, 
-  ArrowRight
+  ArrowRight,
+  PlayCircle,
+  ExternalLink
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -199,6 +201,9 @@ const Home = () => {
                     <ArrowRight size={18} />
                   </Link>
                 )}
+                <a href="#resident-tutorial" className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm sm:text-base font-semibold text-blue-800 hover:text-blue-600 rounded-full focus-visible:outline-2 focus-visible:outline-blue-600">
+                  <PlayCircle size={20} />Watch Resident Tutorial
+                </a>
               </motion.div>
             </motion.div>
 
@@ -225,6 +230,37 @@ const Home = () => {
         </div>
       </div>
 
+
+      {/* Resident tutorial: available without signing in. */}
+      <section id="resident-tutorial" aria-labelledby="resident-tutorial-title" className="scroll-mt-24 border-t border-blue-100 bg-blue-50/50 py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-center">
+            <div className="space-y-4">
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 uppercase tracking-wider"><PlayCircle size={18} />Resident Guide</span>
+              <h2 id="resident-tutorial-title" className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">Get started with WaterWatch</h2>
+              <p className="text-base text-slate-600 leading-relaxed">New to the system? Watch this tutorial to learn how to use WaterWatch as a resident. Pause or replay the video whenever you need a little guidance.</p>
+              <a href="https://www.youtube.com/watch?v=q-RPWCivXH0" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600">
+                Watch on YouTube<ExternalLink size={16} aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+            <div className="lg:col-span-2">
+              <div className="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-lg">
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/q-RPWCivXH0"
+                  title="WaterWatch resident system tutorial"
+                  className="h-full w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+              <p className="mt-3 text-xs text-slate-500">If the video does not play here, use Watch on YouTube to open it directly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Feature Highlights Grid */}
       <div className="py-20 bg-slate-50 border-t border-slate-200/60">
