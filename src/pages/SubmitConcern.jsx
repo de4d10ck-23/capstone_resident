@@ -305,7 +305,7 @@ const SubmitConcern = () => {
       const data = await res.json();
       if (data.success) {
         setSuccessMsg(
-          "Concern / inspection request submitted! Your Barangay Officials will review and endorse this directly to Sanitization Inspectors."
+          "Concern / inspection request submitted! Your Barangay Officials will review and endorse this directly to Sanitation Inspectors."
         );
         setFormData({
           description: "",

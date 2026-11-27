@@ -312,7 +312,7 @@ const Home = () => {
               </div>
               <h3 className="text-xl font-bold text-slate-900">Community Action</h3>
               <p className="text-slate-600 leading-relaxed text-sm">
-                Residents can directly submit concerns and request rapid field inspections from the Sanitization Inspectors.
+                Residents can directly submit concerns and request rapid field inspections from the Sanitation Inspectors.
               </p>
             </motion.div>
           </div>
@@ -385,12 +385,6 @@ const Home = () => {
                 <span className="text-lg font-bold text-white tracking-wide">WaterWatch</span>
                 <p className="text-xs text-slate-500">Maasin Water Quality Monitoring</p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-6 text-sm">
-              <Link to="/public-map" className="hover:text-white transition-colors">Public Map</Link>
-              <Link to="/login" className="hover:text-white transition-colors">Staff / Admin Login</Link>
-              <Link to="/register" className="hover:text-white transition-colors">Resident Signup</Link>
             </div>
           </div>
 
