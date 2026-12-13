@@ -29,6 +29,7 @@ import { getBarangayFeature, getBarangayBounds } from "../utils/barangayBoundary
 import { MAASIN_BARANGAYS } from "../constants/barangays";
 import { useMapForecast } from "../hooks/useMapForecast";
 import MapForecastControls, { riskLabel } from "../components/MapForecastControls";
+import StudyImageryControl from "../components/StudyImageryControl";
 
 export const parseLocationPhotos = (loc) => {
   if (!loc) return [];
@@ -68,6 +69,7 @@ export const DOUBLE_CLICK_ZOOM = 18.0;
 const PublicMap = () => {
   const mapContainer = useRef(null);
   const map = useRef(null);
+  const [residentMap, setResidentMap] = useState(null);
   const markersRef = useRef([]);
   const listContainerRef = useRef(null);
   const { API_URL } = useAuth();
@@ -313,6 +315,7 @@ const PublicMap = () => {
     });
 
     map.current = mapInstance;
+    setResidentMap(mapInstance);
     const resizeObserver = new ResizeObserver(() => mapInstance.resize());
     resizeObserver.observe(mapContainer.current);
 
@@ -652,6 +655,7 @@ const PublicMap = () => {
             <div ref={mapContainer} className="w-full h-full" />
 
             {/* Map data controls float inside the main map. */}
+            <StudyImageryControl map={residentMap} />
             <div className="absolute top-3 md:top-4 left-1/2 -translate-x-1/2 z-10 w-max max-w-[calc(100%-4rem)]">
               <MapForecastControls forecast={forecast} />
             </div>

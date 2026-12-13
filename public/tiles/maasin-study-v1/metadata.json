@@ -1,0 +1,29 @@
+{
+  "tilejson": "3.0.0",
+  "name": "Maasin Study Area Imagery",
+  "scheme": "xyz",
+  "tileSize": 512,
+  "minzoom": 10,
+  "maxzoom": 17,
+  "bounds": [
+    124.81204639422153,
+    10.124385793711099,
+    124.85287639138004,
+    10.233616698969092
+  ],
+  "sources": [
+    "Batuan_Sat.tif",
+    "Cambooc_Sat.tif",
+    "Combado_Sat.tif",
+    "Hantag_Sat.tif",
+    "MalapocNorte_Sat.tif",
+    "MalapocSur_Sat.tif",
+    "MatinAo_Sat.tif",
+    "Rizal_Sat.tif",
+    "SanIsidro_Sat.tif",
+    "Tagnipa_Sat.tif"
+  ],
+  "tileCount": 912,
+  "bytes": 31141306,
+  "description": "Supplied study imagery; acquisition date and provider unverified."
+}
