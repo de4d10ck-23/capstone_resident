@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Layers } from "lucide-react";
+import { onMapStyleReady } from "../utils/onMapStyleReady";
 
 const SOURCE_ID = "maasin-study-imagery";
 const LAYER_ID = "maasin-study-imagery-layer";
 const TILE_ROOT = `${import.meta.env.BASE_URL}tiles/maasin-study-v1`;
+const SATELLITE_STYLE = "mapbox://styles/mapbox/satellite-streets-v12";
+const STREETS_STYLE = "mapbox://styles/mapbox/streets-v12";
 
-export default function StudyImageryControl({ map }) {
+export default function StudyImageryControl({ map, baseStyle = SATELLITE_STYLE, onBaseStyleChange }) {
+  const controlId = useId();
   const [open, setOpen] = useState(false);
   const controlRef = useRef(null);
   const toggleRef = useRef(null);
@@ -34,9 +38,11 @@ export default function StudyImageryControl({ map }) {
   }, [open]);
 
   useEffect(() => {
-    if (!map || imagery !== "study") {
-      if (map?.getLayer(LAYER_ID)) map.setLayoutProperty(LAYER_ID, "visibility", "none");
-      return;
+    if (!map) return;
+    if (imagery !== "study") {
+      return onMapStyleReady(map, () => {
+        if (map.getLayer(LAYER_ID)) map.setLayoutProperty(LAYER_ID, "visibility", "none");
+      });
     }
 
     const controller = new AbortController();
@@ -50,7 +56,7 @@ export default function StudyImageryControl({ map }) {
     };
     map.on("error", onError);
 
-    let applyImagery;
+    let stopApplying;
     const loadImagery = async () => {
       try {
         const response = await fetch(`${TILE_ROOT}/metadata.json`, { signal: controller.signal });
@@ -58,9 +64,8 @@ export default function StudyImageryControl({ map }) {
         const data = await response.json();
         if (cancelled) return;
         setMetadata(data);
-        applyImagery = () => {
+        const applyImagery = () => {
           if (cancelled) return;
-          map.off("idle", applyImagery);
           if (!map.getSource(SOURCE_ID)) {
             map.addSource(SOURCE_ID, {
               type: "raster",
@@ -73,19 +78,20 @@ export default function StudyImageryControl({ map }) {
             });
           }
           if (!map.getLayer(LAYER_ID)) {
-            const firstLabel = map.getStyle().layers.find(layer => layer.type === "symbol")?.id;
+            // Keep study imagery below labels and staff hazard/boundary overlays.
+            const firstOverlay = map.getStyle().layers.find(layer =>
+              layer.type === "symbol" ||
+              (typeof layer.source === "string" && map.getSource(layer.source)?.type === "geojson")
+            )?.id;
             map.addLayer({
               id: LAYER_ID, type: "raster", source: SOURCE_ID,
               paint: { "raster-fade-duration": 200 },
-            }, firstLabel);
+            }, firstOverlay);
           }
           map.setLayoutProperty(LAYER_ID, "visibility", "visible");
           setLoading(false);
         };
-        map.on("style.load", applyImagery);
-        // A style may already exist while its background tiles are still loading.
-        map.on("idle", applyImagery);
-        if (map.isStyleLoaded()) applyImagery();
+        stopApplying = onMapStyleReady(map, applyImagery);
       } catch (err) {
         if (cancelled || err.name === "AbortError") return;
         setLoading(false);
@@ -98,31 +104,31 @@ export default function StudyImageryControl({ map }) {
       cancelled = true;
       controller.abort();
       map.off("error", onError);
-      if (applyImagery) {
-        map.off("style.load", applyImagery);
-        map.off("idle", applyImagery);
-      }
+      stopApplying?.();
     };
   }, [map, imagery]);
 
   return (
-    <div ref={controlRef} className="absolute left-3 top-3 md:top-4 z-20 text-slate-700">
+    <div ref={controlRef} className="absolute left-3 top-3 md:top-4 z-30 text-slate-700">
       <button ref={toggleRef} type="button" aria-label="Map imagery" title="Map imagery"
-        aria-expanded={open} aria-controls="resident-map-imagery-panel"
+        aria-expanded={open} aria-controls={`${controlId}-panel`}
         onClick={() => setOpen(value => !value)}
         className={`flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-md md:rounded-lg border border-slate-200 bg-white/95 shadow-md transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${open ? 'text-blue-600' : ''}`}>
         <Layers size={16} aria-hidden="true" />
       </button>
-      <div id="resident-map-imagery-panel" hidden={!open}
-        className="absolute left-0 top-full mt-2 w-48 max-w-[calc(100vw-2rem)] whitespace-normal rounded-lg border border-slate-200 bg-white/95 p-2.5 shadow-md">
-      <label htmlFor="resident-map-imagery" className="mb-1 block text-[10px] font-bold uppercase tracking-wide">Map imagery</label>
-      <select id="resident-map-imagery" value={imagery} onChange={event => {
-        setImagery(event.target.value);
-        setLoading(event.target.value === "study");
+      <div id={`${controlId}-panel`} hidden={!open}
+        className="absolute left-0 top-full mt-2 max-h-40 overflow-y-auto w-48 max-w-[calc(100vw-2rem)] whitespace-normal rounded-lg border border-slate-200 bg-white/95 p-2.5 shadow-md">
+      <label htmlFor={`${controlId}-select`} className="mb-1 block text-[10px] font-bold uppercase tracking-wide">Map imagery</label>
+      <select id={`${controlId}-select`} value={imagery === "study" ? "study" : baseStyle === STREETS_STYLE ? "streets" : "mapbox"} onChange={event => {
+        const value = event.target.value;
+        setImagery(value);
+        setLoading(value === "study");
         setError("");
+        onBaseStyleChange?.(value === "streets" ? STREETS_STYLE : SATELLITE_STYLE);
       }}
         className="min-h-9 w-full rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[11px] sm:text-xs focus:outline-blue-600">
         <option value="mapbox">Mapbox Satellite</option>
+        {onBaseStyleChange && <option value="streets">Mapbox Streets</option>}
         <option value="study">Maasin Study Area</option>
       </select>
       {imagery === "study" && (

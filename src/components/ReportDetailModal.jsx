@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import StudyImageryControl from "./StudyImageryControl";
 import { 
   MapPin, 
   Calendar, 
@@ -39,6 +40,7 @@ const getDisplayDescription = (r) => {
 const ReportDetailModal = ({ report, onClose, onDelete }) => {
   const mapContainer = useRef(null);
   const map = useRef(null);
+  const [imageryMap, setImageryMap] = useState(null);
   const marker = useRef(null);
 
   const hasCoords = report && (report.latitude || report.longitude);
@@ -60,6 +62,7 @@ const ReportDetailModal = ({ report, onClose, onDelete }) => {
     });
 
     map.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+    setImageryMap(map.current);
 
     const el = document.createElement("div");
     el.className = "flex flex-col items-center group";
@@ -197,6 +200,7 @@ const ReportDetailModal = ({ report, onClose, onDelete }) => {
 
           <div className="relative w-full h-56 rounded-2xl overflow-hidden border border-slate-300 shadow-inner">
             <div ref={mapContainer} className="w-full h-full" />
+            <StudyImageryControl key={report.id} map={imageryMap} />
           </div>
         </div>
 

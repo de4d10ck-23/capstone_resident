@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { MapPin, Droplets, X, Layers } from "lucide-react";
+import StudyImageryControl from "./StudyImageryControl";
+import { MapPin, Droplets, X } from "lucide-react";
 
 const MAPBOX_TOKEN =
   import.meta.env.VITE_MAPBOX_KEY ||
@@ -25,6 +26,7 @@ const BarangayWaterSourcesMap = ({
 }) => {
   const mapContainer = useRef(null);
   const map = useRef(null);
+  const [imageryMap, setImageryMap] = useState(null);
   const markersRef = useRef([]);
   const [mapStyle, setMapStyle] = useState("mapbox://styles/mapbox/satellite-streets-v12");
 
@@ -58,6 +60,7 @@ const BarangayWaterSourcesMap = ({
     });
 
     map.current.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
+    setImageryMap(map.current);
 
     const timer = setTimeout(() => {
       if (map.current) {
@@ -176,34 +179,7 @@ const BarangayWaterSourcesMap = ({
       <div className="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
         <div ref={mapContainer} className="w-full h-full" />
 
-        {/* Map Style Selector (Satellite / Streets) */}
-        <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur-md px-2 py-1.5 rounded-xl shadow-md border border-slate-200/90 flex items-center gap-1 text-xs">
-          <div className="px-1 text-slate-400">
-            <Layers size={14} />
-          </div>
-          <button
-            type="button"
-            onClick={() => handleMapStyleChange("mapbox://styles/mapbox/satellite-streets-v12")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              mapStyle === "mapbox://styles/mapbox/satellite-streets-v12"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            Satellite
-          </button>
-          <button
-            type="button"
-            onClick={() => handleMapStyleChange("mapbox://styles/mapbox/streets-v12")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              mapStyle === "mapbox://styles/mapbox/streets-v12"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "text-slate-700 hover:text-slate-900 hover:bg-slate-100"
-            }`}
-          >
-            Streets
-          </button>
-        </div>
+        <StudyImageryControl map={imageryMap} baseStyle={mapStyle} onBaseStyleChange={handleMapStyleChange} />
 
         {/* Floating count badge */}
         <div className="absolute bottom-3 left-3 bg-slate-900/85 backdrop-blur-md px-3 py-1 rounded-full text-white text-[11px] font-medium shadow-md border border-white/10 pointer-events-none flex items-center gap-1.5 z-10">
